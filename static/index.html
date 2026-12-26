@@ -26,6 +26,19 @@
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
     }
+    @keyframes angryShake {
+      0%, 100% { transform: translate(0, 0) scale(1.06); }
+      20% { transform: translate(-4px, 1px) scale(1.08); }
+      40% { transform: translate(4px, -1px) scale(1.08); }
+      60% { transform: translate(-3px, -1px) scale(1.07); }
+      80% { transform: translate(3px, 1px) scale(1.07); }
+    }
+    @keyframes happyBounce {
+      0%, 100% { transform: translateY(0) scale(1.03); }
+      50% { transform: translateY(-6px) scale(1.06); }
+    }
+    .anim-angry { animation: angryShake 0.35s infinite; }
+    .anim-impressed { animation: happyBounce 0.7s ease-in-out infinite; }
     .tab-panel:not(.hidden) { animation: fadeSlideIn 0.22s cubic-bezier(0.16, 1, 0.3, 1); }
     @media (prefers-reduced-motion: reduce) {
       .tab-panel:not(.hidden) { animation: none; }
@@ -267,7 +280,8 @@
               </button>
             </div>
 
-            <div id="coach-pill" class="w-48 sm:w-56 h-24 sm:h-28 rounded-full bg-white border-[10px] border-blue-500 shadow-[0_0_35px_rgba(59,130,246,0.35)] flex items-center justify-center transition-all duration-300">
+            <div id="coach-pill" class="relative w-48 sm:w-56 h-24 sm:h-28 rounded-full bg-white border-[10px] border-blue-500 shadow-[0_0_35px_rgba(59,130,246,0.35)] flex items-center justify-center transition-all duration-300">
+              <span id="face-anger-mark" class="hidden absolute -top-3 -right-2 text-2xl select-none">💢</span>
               <svg id="coach-face-svg" viewBox="0 0 180 80" class="w-40 h-20">
                 <path id="face-brow-l" d="M 38 20 Q 50 18 62 20" stroke="#0f172a" stroke-width="4.5" stroke-linecap="round" fill="none" class="transition-all duration-200"/>
                 <path id="face-brow-r" d="M 118 20 Q 130 18 142 20" stroke="#0f172a" stroke-width="4.5" stroke-linecap="round" fill="none" class="transition-all duration-200"/>

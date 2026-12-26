@@ -836,17 +836,19 @@ function setFaceExpression(emotion) {
   if (badge) badge.textContent = emotion;
 
   const borders = {
-    angry: "border-rose-600 shadow-[0_0_40px_rgba(225,29,72,0.5)]",
-    strict: "border-red-500 shadow-[0_0_35px_rgba(239,68,68,0.45)]",
-    skeptical: "border-amber-500 shadow-[0_0_35px_rgba(245,158,11,0.4)]",
-    disappointed: "border-orange-500 shadow-[0_0_35px_rgba(249,115,22,0.4)]",
-    impressed: "border-emerald-500 shadow-[0_0_35px_rgba(16,185,129,0.45)]",
+    angry: "border-rose-600 shadow-[0_0_45px_rgba(225,29,72,0.65)] anim-angry",
+    strict: "border-red-500 shadow-[0_0_38px_rgba(239,68,68,0.5)]",
+    skeptical: "border-amber-500 shadow-[0_0_35px_rgba(245,158,11,0.45)]",
+    disappointed: "border-orange-500 shadow-[0_0_35px_rgba(249,115,22,0.45)]",
+    impressed: "border-emerald-500 shadow-[0_0_40px_rgba(16,185,129,0.55)] anim-impressed",
     listening: "border-emerald-400 shadow-[0_0_40px_rgba(52,211,153,0.5)] scale-105",
     thinking: "border-blue-500 shadow-[0_0_35px_rgba(59,130,246,0.45)]",
-    curious: "border-cyan-500 shadow-[0_0_35px_rgba(6,182,212,0.4)]",
+    curious: "border-cyan-500 shadow-[0_0_35px_rgba(6,182,212,0.45)]",
   };
-  pill.className = "w-56 h-28 rounded-full bg-white border-[10px] flex items-center justify-center transition-all duration-300 " +
+  pill.className = "relative w-48 sm:w-56 h-24 sm:h-28 rounded-full bg-white border-[10px] flex items-center justify-center transition-all duration-300 " +
     (borders[emotion] || "border-blue-500 shadow-[0_0_35px_rgba(59,130,246,0.35)]");
+  const angerMark = document.getElementById("face-anger-mark");
+  if (angerMark) angerMark.classList.toggle("hidden", emotion !== "angry");
 
   eyeL.setAttribute("r", emotion === "listening" || emotion === "curious" ? "9.5" : "8.5");
   eyeR.setAttribute("r", emotion === "listening" || emotion === "curious" ? "9.5" : "8.5");
