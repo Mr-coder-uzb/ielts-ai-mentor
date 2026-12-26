@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="uz" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IELTS AI Mentor — PrepBand Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['"Inter"', 'system-ui', 'sans-serif'] }
+        }
+      }
+    }
+  </script>
+  <style>
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 999px; }
+    .tab-active { background: rgba(99, 102, 241, 0.16); color: #F8FAFC; border-color: rgba(99, 102, 241, 0.4); }
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .tab-panel:not(.hidden) { animation: fadeSlideIn 0.22s cubic-bezier(0.16, 1, 0.3, 1); }
+    @media (prefers-reduced-motion: reduce) {
+      .tab-panel:not(.hidden) { animation: none; }
+    }
+  </style>
+</head>
+<body class="bg-[#0B1120] text-[#F8FAFC] min-h-screen flex flex-col lg:flex-row font-sans antialiased selection:bg-indigo-500/30 overflow-x-hidden">
+  <!-- Mobile Top Header -->
+  <header class="lg:hidden border-b border-[rgba(148,163,184,0.12)] bg-[#111827]/95 backdrop-blur-md sticky top-0 z-30 px-4 h-14 flex items-center justify-between">
+    <div class="flex items-center gap-2.5">
+      <button id="mobile-menu-btn" aria-label="Menyu" class="p-2 -ml-2 rounded-lg text-slate-300 hover:bg-slate-800 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <button onclick="switchTab('dashboard')" class="flex items-center gap-2 text-left">
+        <div class="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-bold text-xs">IM</div>
+        <span class="font-bold text-sm text-slate-50">IELTS AI Mentor</span>
+      </button>
+    </div>
+    <span class="text-xs text-slate-400 font-medium" id="mobile-tab-title">Dashboard</span>
+  </header>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebar-backdrop" class="hidden fixed inset-0 z-40 bg-black/70 backdrop-blur-xs lg:hidden transition-opacity"></div>
+
+  <!-- Left Sidebar (250px fixed on desktop) -->
+  <aside id="app-sidebar" class="fixed lg:sticky top-0 left-0 z-50 h-screen w-[250px] shrink-0 bg-[#111827] border-r border-[rgba(148,163,184,0.12)] flex flex-col justify-between p-4 -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-out overflow-y-auto">
+    <div class="space-y-5">
+      <!-- BRAND -->
+      <div class="flex items-center justify-between px-1.5 pt-1">
+        <button onclick="switchTab('dashboard')" class="flex items-center gap-2.5 text-left group">
+          <div class="w-8 h-8 rounded-lg bg-indigo-600 group-hover:bg-indigo-500 text-white flex items-center justify-center font-bold text-xs transition">IM</div>
+          <div>
+            <div class="font-bold text-sm text-slate-50 leading-none">IELTS AI Mentor</div>
+            <div class="text-[11px] text-slate-400 mt-1">Learning Studio</div>
+          </div>
+        </button>
+        <button id="close-sidebar-btn" aria-label="Yopish" class="lg:hidden text-slate-400 hover:text-white text-xl px-1">&times;</button>
+      </div>
+
+      <nav class="space-y-4" id="main-nav">
+        <!-- GENERAL -->
+        <div class="space-y-1">
+          <div class="px-2.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">General</div>
+          <button data-tab="dashboard" class="nav-btn tab-active w-full text-left px-3 py-2 rounded-xl text-[13px] font-medium border border-transparent transition flex items-center gap-2.5">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+            Dashboard
+          </button>
+          <button data-tab="coach" class="nav-btn w-full text-left px-3 py-2 rounded-xl text-[13px] font-medium border border-transparent text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 transition flex items-center gap-2.5">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+            Live Conversation
+          </button>
+          <button data-tab="peers" class="nav-btn w-full text-left px-3 py-2 rounded-xl text-[13px] font-medium border border-transparent text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 transition flex items-center gap-2.5">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            O‘quvchilar chati
+          </button>
+        </div>
+
+        <!-- IELTS PRACTICE -->
+        <div class="space-y-1">
+          <div class="px-2.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">IELTS Practice</div>
+          <button data-tab="speaking" class="nav-btn w-full text-left px-3 py-2 rounded-xl text-[13px] font-medium border border-transparent text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 transition flex items-center gap-2.5">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            Speaking
+          </button>
+          <button data-tab="writing" class="nav-btn w-full text-left px-3 py-2 rounded-xl text-[13px] font-medium border border-transparent text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 transition flex items-center gap-2.5">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            Writing
+          </button>
+          <button data-tab="reading" class="nav-btn w-full text-left px-3 py-2 rounded-xl text-[13px] font-medium border border-transparent text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 transition flex items-center gap-2.5">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+            Reading
+          </button>
+          <button data-tab="listening" class="nav-btn w-full text-left px-3 py-2 rounded-xl text-[13px] font-medium border border-transparent text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 transition flex items-center gap-2.5">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/></svg>
+            Listening
+          </button>
+        </div>
+
+        <!-- LEARNING TOOLS -->
+        <div class="space-y-1">
+          <div class="px-2.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Learning Tools</div>
+          <button data-tab="vocab" class="nav-btn w-full text-left px-3 py-2 rounded-xl text-[13px] font-medium border border-transparent text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 transition flex items-center gap-2.5">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>
+            Vocabulary (C1)
+          </button>
+          <button onclick="document.getElementById('edit-plan-btn').click()" class="w-full text-left px-3 py-2 rounded-xl text-[13px] font-medium border border-transparent text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 transition flex items-center gap-2.5">
+            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            Study Plan
+          </button>
+        </div>
+      </nav>
+    </div>
+
+    <!-- BOTTOM -->
+    <div class="space-y-2.5 pt-4 border-t border-[rgba(148,163,184,0.12)]">
+      <div>
+        <label for="global-feedback-lang" class="sr-only">Til</label>
+        <select id="global-feedback-lang" class="w-full bg-[#1E293B] border border-[rgba(148,163,184,0.16)] rounded-xl px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-indigo-500">
+          <option value="uz" selected>O‘zbekcha tahlil</option>
+          <option value="en">English feedback</option>
+          <option value="ru">Русский язык</option>
+        </select>
+      </div>
+      <div id="provider-badge" class="flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs bg-[#172033] text-slate-300 border border-[rgba(148,163,184,0.12)]">
+        <span class="w-2 h-2 rounded-full bg-amber-400 shrink-0" id="provider-dot"></span>
+        <span id="provider-label" class="truncate">Tekshirilmoqda</span>
+      </div>
+      <button id="open-auth-btn" class="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition">
+        Kirish
+      </button>
+      <button id="open-settings-btn" class="hidden">Settings</button>
+    </div>
+  </aside>
+
+  <main class="flex-1 min-w-0 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6">
+    <!-- DASHBOARD -->
+    <section id="tab-dashboard" class="tab-panel space-y-5">
+      <!-- Welcome Header -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 id="dash-welcome-title" class="text-xl sm:text-2xl font-bold text-slate-50 tracking-tight">Xush kelibsiz!</h1>
+          <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Bugungi IELTS mashqlaringizni davom ettiring — barqarorlik natija beradi.</p>
+        </div>
+        <span id="dash-today-date" class="text-xs px-3 py-1.5 rounded-xl bg-[#172033] border border-[rgba(148,163,184,0.12)] text-slate-300"></span>
+      </div>
+      <!-- Top Row: Overall Band + Daily Streak + Personalized Plan -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-4 rounded-2xl bg-[#172033] border border-[rgba(148,163,184,0.12)] p-6 flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-medium text-zinc-400">Taxminiy umumiy ball</span>
+            <div class="mt-2 flex items-baseline gap-2">
+              <span id="dash-overall" class="text-5xl font-extrabold tracking-tight text-white">—</span>
+              <span class="text-sm text-zinc-500">/ 9.0</span>
+            </div>
+            <p class="text-xs text-zinc-400 mt-2.5 leading-relaxed">4 ta bo‘limdagi oxirgi natijalaringiz asosida hisoblanadi.</p>
+          </div>
+          <div class="mt-5 flex gap-2">
+            <button onclick="switchTab('coach')" class="px-3.5 py-2 rounded-xl bg-white text-zinc-950 hover:bg-zinc-200 text-xs font-semibold transition">Jonli mashq</button>
+            <button onclick="switchTab('writing')" class="px-3.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-medium transition">Insho tekshirish</button>
+          </div>
+        </div>
+
+        <!-- Kunlik Streaklar -->
+        <div class="lg:col-span-4 rounded-2xl bg-[#172033] border border-[rgba(148,163,184,0.12)] p-6 flex flex-col justify-between">
+          <div class="flex items-start justify-between">
+            <div>
+              <span class="text-xs font-medium text-zinc-400">Kunlik streak</span>
+              <div class="mt-2 flex items-baseline gap-2">
+                <span id="dash-streak-count" class="text-4xl font-extrabold text-amber-400">0</span>
+                <span class="text-sm text-zinc-400">kun ketma-ket</span>
+              </div>
+            </div>
+            <span class="text-2xl" id="dash-streak-flame">🔥</span>
+          </div>
+          <div class="mt-4">
+            <div class="flex items-center justify-between text-[11px] text-zinc-500 mb-2">
+              <span>So‘nggi 7 kun faolligi</span>
+              <span>Rekord: <strong id="dash-longest-streak" class="text-zinc-300">0</strong> kun</span>
+            </div>
+            <div id="dash-streak-days" class="grid grid-cols-7 gap-1.5"></div>
+          </div>
+        </div>
+
+        <!-- Shaxsiy O'quv Rejasi -->
+        <div class="lg:col-span-4 rounded-2xl bg-[#172033] border border-[rgba(148,163,184,0.12)] p-6 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-zinc-400">Shaxsiy o‘quv rejangiz</span>
+              <button id="edit-plan-btn" class="text-xs text-indigo-400 hover:text-indigo-300 font-medium">Tahrirlash</button>
+            </div>
+            <div id="dash-plan-summary" class="mt-3 space-y-1.5 text-xs text-zinc-300">
+              <p class="text-zinc-400">Hali shaxsiy reja tuzilmagan.</p>
+            </div>
+          </div>
+          <div id="dash-plan-cta" class="mt-4 pt-3 border-t border-white/[0.06] flex items-center justify-between text-xs">
+            <span class="text-zinc-400" id="dash-plan-next">Tavsiya: Boshlash uchun reja tuzing</span>
+            <button id="dash-plan-go-btn" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-medium">Boshlash</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Module Scores -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="rounded-2xl bg-[#172033] border border-[rgba(148,163,184,0.12)] p-4 flex flex-col justify-between">
+          <span class="text-xs text-zinc-400">Speaking</span>
+          <div class="text-3xl font-bold text-white my-2" id="dash-speaking">—</div>
+          <button onclick="switchTab('speaking')" class="text-xs text-zinc-400 hover:text-white text-left">Mashqqa o‘tish →</button>
+        </div>
+        <div class="rounded-2xl bg-[#172033] border border-[rgba(148,163,184,0.12)] p-4 flex flex-col justify-between">
+          <span class="text-xs text-zinc-400">Writing</span>
+          <div class="text-3xl font-bold text-white my-2" id="dash-writing">—</div>
+          <button onclick="switchTab('writing')" class="text-xs text-zinc-400 hover:text-white text-left">Insho yozish →</button>
+        </div>
+        <div class="rounded-2xl bg-[#172033] border border-[rgba(148,163,184,0.12)] p-4 flex flex-col justify-between">
+          <span class="text-xs text-zinc-400">Reading</span>
+          <div class="text-3xl font-bold text-white my-2" id="dash-reading">—</div>
+          <button onclick="switchTab('reading')" class="text-xs text-zinc-400 hover:text-white text-left">Matn ishlash →</button>
+        </div>
+        <div class="rounded-2xl bg-[#172033] border border-[rgba(148,163,184,0.12)] p-4 flex flex-col justify-between">
+          <span class="text-xs text-zinc-400">Listening</span>
+          <div class="text-3xl font-bold text-white my-2" id="dash-listening">—</div>
+          <button onclick="switchTab('listening')" class="text-xs text-zinc-400 hover:text-white text-left">Audio eshitish →</button>
+        </div>
+      </div>
+
+      <!-- History -->
+      <div class="rounded-2xl bg-[#172033] border border-[rgba(148,163,184,0.12)] p-5">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="font-semibold text-sm text-zinc-200">So‘nggi natijalar</h2>
+          <button onclick="clearHistory()" class="text-xs text-zinc-500 hover:text-rose-400">Tozalash</button>
+        </div>
+        <div id="history-list" class="space-y-2 text-sm text-zinc-400">Hozircha natijalar yo‘q.</div>
+      </div>
+    </section>
+
+    <!-- JONLI SUHBAT (CLEAN LIVE CONVERSATION + HISTORY + MEMORY) -->
+    <section id="tab-coach" class="tab-panel hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <aside class="lg:col-span-3 rounded-2xl bg-[#172033] border border-[rgba(148,163,184,0.12)] p-4 flex flex-col gap-3 max-h-[680px]">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Suhbat tarixi</span>
+            <button id="coach-clear-btn" class="text-xs px-2.5 py-1 rounded-lg bg-white text-zinc-950 hover:bg-zinc-200 font-semibold">+ Yangi</button>
+          </div>
+          <div id="coach-sessions-list" class="flex-1 overflow-y-auto space-y-1.5 text-xs text-zinc-400">
+            Hozircha suhbatlar yo‘q.
+          </div>
+          <div id="coach-memory-box" class="hidden border-t border-[rgba(148,163,184,0.12)] pt-2.5 space-y-1">
+            <div class="text-[11px] uppercase tracking-wider text-zinc-400 font-semibold">Xotira</div>
+            <ul id="coach-memory-list" class="text-xs text-zinc-400 space-y-0.5 max-h-28 overflow-y-auto"></ul>
+          </div>
+        </aside>
+
+        <div class="lg:col-span-9 rounded-2xl bg-[#172033] border border-[rgba(148,163,184,0.12)] p-4 flex flex-col gap-4">
+          <div class="rounded-2xl bg-[#09090b] border border-[rgba(148,163,184,0.12)] p-5 flex flex-col items-center justify-center gap-3 text-center relative overflow-hidden">
+            <div class="flex items-center gap-2 self-end">
+              <canvas id="coach-visualizer" width="120" height="28" class="rounded-lg bg-[#172033] border border-[rgba(148,163,184,0.12)]"></canvas>
+              <button id="coach-live-call-btn" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold transition">
+                Jonli suhbat
+              </button>
+            </div>
+
+            <div id="coach-pill" class="w-48 sm:w-56 h-24 sm:h-28 rounded-full bg-white border-[10px] border-blue-500 shadow-[0_0_35px_rgba(59,130,246,0.35)] flex items-center justify-center transition-all duration-300">
+              <svg id="coach-face-svg" viewBox="0 0 180 80" class="w-40 h-20">
+                <path id="face-brow-l" d="M 38 20 Q 50 18 62 20" stroke="#0f172a" stroke-width="4.5" stroke-linecap="round" fill="none" class="transition-all duration-200"/>
+                <path id="face-brow-r" d="M 118 20 Q 130 18 142 20" stroke="#0f172a" stroke-width="4.5" stroke-linecap="round" fill="none" class="transition-all duration-200"/>
+                <circle id="face-eye-l" cx="50" cy="38" r="8.5" fill="#0f172a" class="transition-all duration-150"/>
+                <circle id="face-eye-r" cx="130" cy="38" r="8.5" fill="#0f172a" class="transition-all duration-150"/>
+                <path id="face-mouth" d="M 76 52 L 104 52" stroke="#0f172a" stroke-width="5.5" stroke-linecap="round" fill="none" class="transition-all duration-100"/>
+              </svg>
+            </div>
+
+            <div class="space-y-1">
+              <p id="coach-live-caption" class="text-sm text-zinc-300 max-w-2xl min-h-[20px]">O‘zbekcha gapirsangiz o‘zbekcha, inglizcha gapirsangiz inglizcha javob beradi.</p>
+            </div>
+          </div>
+
+          <div class="flex flex-col h-[360px]">
+            <div id="coach-chat-feed" class="flex-1 overflow-y-auto space-y-3 pr-1 text-sm">
+              <div class="bg-[#0B1120] border border-[rgba(148,163,184,0.12)] rounded-xl p-3.5 max-w-[85%]">
+                <p class="text-zinc-200">Salom! Menga xohlagan tilingizda (o‘zbekcha yoki inglizcha) gapiring — men sizni eslab qolaman va rejangizga mos uslubda muloqot qilaman.</p>
+              </div>
+            </div>
+
+            <div class="pt-3 mt-3 border-t border-[rgba(148,163,184,0.12)] flex items-center gap-2">
+              <button id="coach-mic-btn" class="px-3.5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs font-semibold shrink-0 transition">Gapirish</button>
+              <button id="coach-stop-mic-btn" class="hidden px-3.5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-xs font-semibold shrink-0 transition">Yuborish</button>
+              <input id="coach-input" type="text" placeholder="O‘zbekcha yoki inglizcha yozing (Enter)..." class="flex-1 min-w-0 bg-[#0B1120] border border-[rgba(148,163,184,0.16)] rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-zinc-500" />
+              <button id="coach-send-btn" class="px-4 py-2.5 rounded-xl bg-white text-zinc-950 hover:bg-zinc-200 text-xs font-semibold shrink-0 transition">Yuborish</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SPEAKING -->
+    <section id="tab-speaking" class="tab-panel hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-5 rounded-2xl bg-[#172033] border border-[rgba(148,163,184,0.12)] p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="font-semibold text-base">Speaking Mock</h2>
+            <select id="speaking-part-select" class="bg-[#0B1120] border border-[rgba(148,163,184,0.16)] rounded-lg px-2.5 py-1 text-xs">
+              <option value="part1">Part 1 (Interview)</option>
+              <option value="part2" selected>Part 2 (Cue Card)</option>
+              <option value="part3">Part 3 (Discussion)</option>
+            </select>
+          </div>
+
+          <div class="rounded-xl bg-[#0B1120] border border-[rgba(148,163,184,0.12)] p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs uppercase tracking-wider text-indigo-400 font-semibold" id="speaking-topic-label">Topic</span>
+              <div class="flex gap-2">
+                <button id="speak-question-btn" class="text-xs px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700">Eshitish</button>
+                <button id="next-speaking-btn" class="text-xs px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700">Keyingi savol</button>
+              </div>
+            </div>
+            <p id="speaking-question-text" class="text-sm text-zinc-100 leading-relaxed font-medium"></p>
+            <ul id="speaking-bullets" class="list-disc list-inside text-xs text-zinc-400 space-y-1"></ul>
+          </div>
+
+          <div class="flex items-center justify-between bg-[#0B1120] border border-[rgba(148,163,184,0.12)] rounded-xl p-3">
+            <div>
+              <div class="text-xs text-zinc-400">Davomiylik</div>
+              <div id="speaking-timer" class="text-xl font-mono font-bold text-white">00:00</div>
+            </div>
+            <div class="flex gap-2">
+              <button id="record-btn" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs font-semibold transition">Yozib olish</button>
+              <button id="stop-record-btn" class="hidden px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-xs font-semibold transition">To‘xtatish</button>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <label class="text-xs text-zinc-400">Javob matni:</label>
+              <span id="speaking-metrics" class="text-xs text-zinc-400"></span>
+            </div>
+            <textarea id="speaking-transcript" rows="5" placeholder="Mikrofon orqali gapiring yoki matnni shu yerga yozing..." class="w-full rounded-xl bg-[#0B1120] border border-[rgba(148,163,184,0.12)] p-3 text-sm text-zinc-100 focus:outline-none focus:border-zinc-500"></textarea>
+            <button id="grade-speaking-btn" class="w-full py-2.5 rounded-xl bg-white text-zinc-950 hover:bg-zinc-200 font-semibold text-xs transition">
+              Natijani tekshirish
+            </button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 rounded-2xl bg-[#172033] border border-[rgba(148,163,184,0.12)] p-5">
+          <h3 class="font-semibold text-sm mb-3 text-zinc-200">Tahlil va ball</h3>
+          <div id="speaking-result" class="text-sm text-zinc-400">
+            Savolga javob bering va "Natijani tekshirish" tugmasini bosing.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WRITING -->
+    <section id="tab-writing" class="tab-panel hidden space-y-5">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-6 rounded-2xl bg-[#172033] border border-[rgba(148,163,184,0.12)] p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <select id="writing-task-select" class="bg-[#0B1120] border border-[rgba(148,163,184,0.16)] rounded-lg px-2.5 py-1.5 text-xs">
+                <option value="task2">Task 2 (Essay — 250+ so‘z)</option>
+                <option value="task1">Task 1 (Report / Letter — 150+ so‘z)</option>
+              </select>
+              <button id="next-writing-btn" class="px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs font-medium">Boshqa mavzu</button>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="writing-timer" class="font-mono text-xs px-2.5 py-1 rounded-lg bg-zinc-800">40:00</span>
+              <button id="writing-timer-btn" class="text-xs px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700">Boshlash</button>
+            </div>
+          </div>
+
+          <textarea id="writing-prompt-text" rows="4" class="w-full rounded-xl bg-[#0B1120] border border-[rgba(148,163,184,0.12)] p-3 text-sm text-zinc-200 focus:outline-none focus:border-zinc-500" placeholder="IELTS savolini tanlang yoki o'zingiznikini kiriting..."></textarea>
+
+          <div class="space-y-2">
+            <div class="flex items-center justify-between text-xs text-zinc-400">
+              <span>Sizning inshongiz:</span>
+              <span>So‘zlar: <strong id="writing-word-count" class="text-white">0</strong></span>
+            </div>
+            <textarea id="writing-essay" rows="12" placeholder="Inshoni shu yerga yozing..." class="w-full rounded-xl bg-[#0B1120] border border-[rgba(148,163,184,0.12)] p-3.5 text-sm text-zinc-100 leading-relaxed focus:outline-none focus:border-zinc-500"></textarea>
+            <button id="grade-writing-btn" class="w-full py-2.5 rounded-xl bg-white text-zinc-950 hover:bg-zinc-200 font-semibold text-xs transition">
+              Inshoni tekshirish
+            </button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 rounded-2xl bg-[#172033] border border-[rgba(148,163,184,0.12)] p-5 overflow-y-auto max-h-[760px]">
+          <h3 class="font-semibold text-sm mb-3 text-zinc-200">Baho va xatolar tahlili</h3>
+          <div id="writing-result" class="text-sm text-zinc-400">
+            Inshoni yozib "Inshoni tekshirish" tugmasini bosing.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- READING -->
+    <section id="tab-reading" class="tab-panel hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#172033] border border-[rgba(148,163,184,0.12)] p-4">
+        <div class="flex items-center gap-2">
+          <span class="text-sm font-semibold">Academic Reading</span>
+          <span id="reading-title-badge" class="text-xs px-2.5 py-1 rounded-full bg-zinc-800 text-zinc-300"></span>
+        </div>
+        <div class="flex items-center gap-2">
+          <input id="reading-topic-input" type="text" placeholder="Yangi mavzu..." class="bg-[#0B1120] border border-[rgba(148,163,184,0.16)] rounded-lg px-3 py-1.5 text-xs w-full sm:w-56" />
+          <button id="generate-reading-btn" class="px-3.5 py-1.5 rounded-lg bg-white text-zinc-950 hover:bg-zinc-200 text-xs font-semibold transition">Yangi test yaratish</button>
+        </div>
+      </div>
+
+      <!-- Reading Mobile Switcher -->
+      <div class="lg:hidden flex gap-2 bg-[#111827] p-1 rounded-xl border border-[rgba(148,163,184,0.12)]">
+        <button id="reading-mob-passage" class="flex-1 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold">Matn (Passage)</button>
+        <button id="reading-mob-questions" class="flex-1 py-1.5 rounded-lg text-slate-400 text-xs font-medium">Savollar</button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div id="reading-passage-box" class="lg:col-span-7 rounded-2xl bg-[#172033] border border-[rgba(148,163,184,0.12)] p-5 sm:p-6 space-y-4 max-h-[680px] overflow-y-auto leading-relaxed text-slate-200 text-sm"></div>
+        <div id="reading-questions-wrap" class="hidden lg:block lg:col-span-5 rounded-2xl bg-[#172033] border border-[rgba(148,163,184,0.12)] p-5 space-y-4 max-h-[680px] overflow-y-auto">
+          <div id="reading-questions-box" class="space-y-4"></div>
+          <button id="submit-reading-btn" class="w-full py-2.5 rounded-xl bg-white text-zinc-950 hover:bg-zinc-200 font-semibold text-xs transition">
+            Javoblarni tekshirish
+          </button>
+          <div id="reading-score-box" class="hidden rounded-xl bg-[#0B1120] border border-[rgba(148,163,184,0.12)] p-4 text-sm"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LISTENING -->
+    <section id="tab-listening" class="tab-panel hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#172033] border border-[rgba(148,163,184,0.12)] p-4">
+        <div>
+          <h2 id="listening-title" class="font-semibold text-sm">Listening Test</h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <input id="listening-topic-input" type="text" placeholder="Yangi mavzu..." class="bg-[#0B1120] border border-[rgba(148,163,184,0.16)] rounded-lg px-3 py-1.5 text-xs w-full sm:w-56" />
+          <button id="generate-listening-btn" class="px-3.5 py-1.5 rounded-lg bg-white text-zinc-950 hover:bg-zinc-200 text-xs font-semibold transition">Yangi dialog yaratish</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-5 rounded-2xl bg-[#172033] border border-[rgba(148,163,184,0.12)] p-5 space-y-4">
+          <div class="rounded-xl bg-[#0B1120] border border-[rgba(148,163,184,0.12)] p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs uppercase tracking-wider text-zinc-400 font-semibold">Audio</span>
+              <select id="listening-speed" class="bg-[#172033] border border-[rgba(148,163,184,0.16)] rounded px-2 py-0.5 text-xs">
+                <option value="0.9">0.9x</option>
+                <option value="1.0" selected>1.0x</option>
+                <option value="1.15">1.15x</option>
+              </select>
+            </div>
+            <div class="flex gap-2">
+              <button id="play-listening-btn" class="flex-1 py-2.5 rounded-xl bg-white text-zinc-950 hover:bg-zinc-200 text-xs font-semibold transition">Eshitish</button>
+              <button id="stop-listening-btn" class="px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold transition">To‘xtatish</button>
+            </div>
+            <div id="listening-now-playing" class="text-xs text-zinc-400 min-h-[18px]"></div>
+          </div>
+
+          <div>
+            <button id="toggle-transcript-btn" class="text-xs text-zinc-400 hover:text-white underline">Transkriptni ko‘rsatish</button>
+            <div id="listening-transcript-box" class="hidden mt-2 rounded-xl bg-[#0B1120] border border-[rgba(148,163,184,0.12)] p-3 text-xs text-zinc-300 space-y-2 max-h-80 overflow-y-auto"></div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 rounded-2xl bg-[#172033] border border-[rgba(148,163,184,0.12)] p-5 space-y-4">
+          <div id="listening-questions-box" class="space-y-4"></div>
+          <button id="submit-listening-btn" class="w-full py-2.5 rounded-xl bg-white text-zinc-950 hover:bg-zinc-200 font-semibold text-xs transition">
+            Javoblarni tekshirish
+          </button>
+          <div id="listening-score-box" class="hidden rounded-xl bg-[#0B1120] border border-[rgba(148,163,184,0.12)] p-4 text-sm"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VOCABULARY -->
+    <section id="tab-vocab" class="tab-panel hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#172033] border border-[rgba(148,163,184,0.12)] p-4">
+        <div>
+          <h2 class="font-semibold text-sm">B1 / B2 → C1 Sinonimlar Lug‘ati</h2>
+          <p class="text-xs text-zinc-400">Oddiy so‘zlarning yuqori darajadagi IELTS muqobillari</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="vocab-search-input" type="text" placeholder="So‘z qidiring..." class="bg-[#0B1120] border border-[rgba(148,163,184,0.16)] rounded-xl px-3 py-1.5 text-xs w-full sm:w-56" />
+          <select id="vocab-topic-filter" class="bg-[#0B1120] border border-[rgba(148,163,184,0.16)] rounded-xl px-2.5 py-1.5 text-xs">
+            <option value="">Barcha mavzular (105+ so‘z)</option>
+            <option value="Academic">Academic</option>
+            <option value="Opinion">Opinion</option>
+            <option value="Society">Society</option>
+            <option value="Education">Education</option>
+            <option value="Work">Work</option>
+            <option value="Technology">Technology</option>
+            <option value="Environment">Environment</option>
+            <option value="Health">Health</option>
+            <option value="General">General</option>
+            <option value="__fav__">Saqlanganlar</option>
+          </select>
+          <button id="vocab-ai-btn" class="px-3.5 py-1.5 rounded-xl bg-white text-zinc-950 hover:bg-zinc-200 text-xs font-semibold transition">C1 Sinonim topish</button>
+        </div>
+      </div>
+
+      <div id="vocab-ai-result" class="hidden rounded-2xl bg-[#172033] border border-indigo-500/40 p-4 text-sm"></div>
+      <div id="vocab-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- PEER-TO-PEER STUDENT CHAT -->
+    <section id="tab-peers" class="tab-panel hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <aside class="lg:col-span-4 rounded-2xl bg-[#172033] border border-[rgba(148,163,184,0.12)] p-4 flex flex-col gap-3 max-h-[600px]">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-zinc-400">O‘quvchilar</span>
+            <button onclick="loadPeers()" class="text-xs text-indigo-400 hover:text-indigo-300">Yangilash</button>
+          </div>
+          <div id="peers-list" class="flex-1 overflow-y-auto space-y-1.5 text-xs text-zinc-400">
+            Yuklanmoqda...
+          </div>
+        </aside>
+
+        <div class="lg:col-span-8 rounded-2xl bg-[#172033] border border-[rgba(148,163,184,0.12)] p-4 flex flex-col h-[560px]">
+          <div class="pb-3 mb-3 border-b border-[rgba(148,163,184,0.12)] flex items-center justify-between">
+            <span id="peer-chat-header" class="text-sm font-semibold text-white">Suhbatdoshni tanlang</span>
+            <span class="text-[11px] text-zinc-500">Shaxsiy muloqot</span>
+          </div>
+          <div id="peer-chat-feed" class="flex-1 overflow-y-auto space-y-2.5 pr-1 text-sm text-zinc-400">
+            Chap ro‘yxatdan biror o‘quvchini tanlab inglizcha yoki o‘zbekcha muloqot qiling.
+          </div>
+          <div class="pt-3 mt-3 border-t border-[rgba(148,163,184,0.12)] flex items-center gap-2">
+            <input id="peer-chat-input" type="text" placeholder="Xabar yozing (Enter)..." class="flex-1 min-w-0 bg-[#0B1120] border border-[rgba(148,163,184,0.16)] rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-zinc-500" />
+            <button id="peer-chat-send-btn" class="px-4 py-2.5 rounded-xl bg-white text-zinc-950 hover:bg-zinc-200 text-xs font-semibold shrink-0 transition">Yuborish</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FIRST-VISIT ONBOARDING / STUDY PLAN MODAL -->
+  <div id="onboarding-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#172033] border border-white/[0.12] rounded-2xl max-w-lg w-full p-6 space-y-5 shadow-2xl">
+      <div>
+        <span class="text-xs font-semibold uppercase tracking-wider text-indigo-400">Shaxsiy o‘quv reja</span>
+        <h2 class="font-bold text-xl text-white mt-1">Maqsadingizni belgilang</h2>
+        <p class="text-xs text-zinc-400 mt-1">Sizning darajangiz va istagingizga qarab o‘qitish metodi avtomatik moslashadi.</p>
+      </div>
+
+      <div class="space-y-3.5 text-sm">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">Hozirgi darajangiz</label>
+            <select id="plan-level" class="w-full bg-[#0B1120] border border-[rgba(148,163,184,0.16)] rounded-xl px-3 py-2 text-xs">
+              <option value="B1 (5.0–5.5)">B1 (5.0–5.5)</option>
+              <option value="B2 (6.0–6.5)" selected>B2 (6.0–6.5)</option>
+              <option value="C1 (7.0+)">C1 (7.0+)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">Maqsadli IELTS Band</label>
+            <select id="plan-target" class="w-full bg-[#0B1120] border border-[rgba(148,163,184,0.16)] rounded-xl px-3 py-2 text-xs">
+              <option value="6.5">Band 6.5</option>
+              <option value="7.0">Band 7.0</option>
+              <option value="7.5" selected>Band 7.5</option>
+              <option value="8.0+">Band 8.0+</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs text-zinc-400 mb-1">Asosiy e’tibor qaysi bo‘limga?</label>
+          <select id="plan-focus" class="w-full bg-[#0B1120] border border-[rgba(148,163,184,0.16)] rounded-xl px-3 py-2 text-xs">
+            <option value="Speaking va erkin gapirish">Speaking va erkin gapirish</option>
+            <option value="Writing Task 1 & 2">Writing Task 1 & 2</option>
+            <option value="Reading va C1 lug‘at">Reading va C1 lug‘at</option>
+            <option value="Barcha 4 bo‘lim (To‘liq tayyorgarlik)" selected>Barcha 4 bo‘lim (To‘liq tayyorgarlik)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs text-zinc-400 mb-1">O‘qitish metodi (AI xarakteri)</label>
+          <select id="plan-style" class="w-full bg-[#0B1120] border border-[rgba(148,163,184,0.16)] rounded-xl px-3 py-2 text-xs">
+            <option value="strict">Qattiqqo‘l va talabchan (xatolarni ayamasdan tuzatadi)</option>
+            <option value="balanced" selected>Muvozanatli ustoz (aniq tahlil + dalda)</option>
+            <option value="friendly">Do‘stona suhbatdosh (bosimsiz erkin muloqot)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs text-zinc-400 mb-1">Kunlik mashq vaqti</label>
+          <select id="plan-minutes" class="w-full bg-[#0B1120] border border-[rgba(148,163,184,0.16)] rounded-xl px-3 py-2 text-xs">
+            <option value="15">Kuniga 15 daqiqa</option>
+            <option value="30" selected>Kuniga 30 daqiqa</option>
+            <option value="60">Kuniga 60 daqiqa</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="skip-plan-btn" class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-medium">Keyinroq</button>
+        <button id="save-plan-btn" class="px-5 py-2 rounded-xl bg-white text-zinc-950 hover:bg-zinc-200 text-xs font-semibold">Rejani saqlash</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- STUDENT AUTH MODAL -->
+  <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#172033] border border-white/[0.12] rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h2 class="font-bold text-base" id="auth-modal-title">O‘quvchi Kabineti</h2>
+        <button id="close-auth-btn" class="text-zinc-400 hover:text-white text-xl">&times;</button>
+      </div>
+
+      <div id="auth-logged-in" class="hidden space-y-3 text-sm">
+        <div class="bg-[#0B1120] border border-[rgba(148,163,184,0.12)] rounded-xl p-4 space-y-1">
+          <div class="font-semibold text-white text-base" id="auth-user-name"></div>
+          <div class="text-xs text-zinc-400" id="auth-user-email"></div>
+          <div class="text-xs text-indigo-300 pt-1">Maqsadli Band: <strong id="auth-user-target">7.5</strong></div>
+        </div>
+        <button id="logout-btn" class="w-full py-2 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/40 text-rose-300 text-xs font-semibold">Chiqish</button>
+      </div>
+
+      <div id="auth-forms" class="space-y-3 text-sm">
+        <div class="flex gap-2 bg-[#0B1120] p-1 rounded-xl border border-[rgba(148,163,184,0.12)]">
+          <button id="auth-tab-login" class="flex-1 py-1.5 rounded-lg bg-white text-zinc-950 font-semibold text-xs">Kirish</button>
+          <button id="auth-tab-register" class="flex-1 py-1.5 rounded-lg text-zinc-400 font-medium text-xs">Ro‘yxatdan o‘tish</button>
+        </div>
+
+        <div id="auth-name-wrap" class="hidden space-y-3">
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">Ism-familiya</label>
+            <input id="auth-name" type="text" placeholder="Azizbek Karimov" class="w-full bg-[#0B1120] border border-[rgba(148,163,184,0.16)] rounded-xl px-3 py-2 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs text-zinc-400 mb-1">Maqsadli IELTS Band</label>
+            <input id="auth-target" type="number" step="0.5" min="5" max="9" value="7.5" class="w-full bg-[#0B1120] border border-[rgba(148,163,184,0.16)] rounded-xl px-3 py-2 text-xs" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs text-zinc-400 mb-1">Email</label>
+          <input id="auth-email" type="email" placeholder="student@gmail.com" class="w-full bg-[#0B1120] border border-[rgba(148,163,184,0.16)] rounded-xl px-3 py-2 text-xs" />
+        </div>
+        <div>
+          <label class="block text-xs text-zinc-400 mb-1">Parol</label>
+          <input id="auth-password" type="password" placeholder="Kamida 4 ta belgi" class="w-full bg-[#0B1120] border border-[rgba(148,163,184,0.16)] rounded-xl px-3 py-2 text-xs" />
+        </div>
+        <div id="auth-error" class="text-xs text-rose-400 min-h-[16px]"></div>
+        <button id="auth-submit-btn" class="w-full py-2.5 rounded-xl bg-white text-zinc-950 hover:bg-zinc-200 text-xs font-semibold">Kirish</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#172033] border border-white/[0.12] rounded-2xl max-w-lg w-full p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h2 class="font-bold text-base">Sozlamalar</h2>
+        <button id="close-settings-btn" class="text-zinc-400 hover:text-white text-xl">&times;</button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block text-zinc-400 mb-1">Provayder (ixtiyoriy)</label>
+          <select id="cfg-provider" class="w-full bg-[#0B1120] border border-[rgba(148,163,184,0.16)] rounded-xl px-3 py-2">
+            <option value="gemini">Google Gemini</option>
+            <option value="groq">Groq</option>
+            <option value="openrouter">OpenRouter</option>
+            <option value="litellm">LiteLLM Proxy</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-zinc-400 mb-1">API Key</label>
+          <input id="cfg-api-key" type="password" placeholder="Server kalitlari ulangan" class="w-full bg-[#0B1120] border border-[rgba(148,163,184,0.16)] rounded-xl px-3 py-2" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-zinc-400 mb-1">Model</label>
+            <input id="cfg-model" type="text" placeholder="gemini-3-flash-preview" class="w-full bg-[#0B1120] border border-[rgba(148,163,184,0.16)] rounded-xl px-3 py-2" />
+          </div>
+          <div>
+            <label class="block text-zinc-400 mb-1">LiteLLM Base URL</label>
+            <input id="cfg-base-url" type="text" placeholder="http://localhost:4000/v1" class="w-full bg-[#0B1120] border border-[rgba(148,163,184,0.16)] rounded-xl px-3 py-2" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-zinc-400 mb-1">Deepgram API Key</label>
+          <input id="cfg-deepgram-key" type="password" placeholder="Server kaliti ulangan" class="w-full bg-[#0B1120] border border-[rgba(148,163,184,0.16)] rounded-xl px-3 py-2" />
+        </div>
+        <div id="cfg-status" class="min-h-[18px]"></div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="test-cfg-btn" class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-medium">Tekshirish</button>
+        <button id="save-cfg-btn" class="px-4 py-2 rounded-xl bg-white text-zinc-950 hover:bg-zinc-200 text-xs font-semibold">Saqlash</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

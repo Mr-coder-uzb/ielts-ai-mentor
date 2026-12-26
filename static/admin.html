@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="uz" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PrepBand — Admin Panel</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-[#09090b] text-zinc-100 min-h-screen p-4 sm:p-8 font-sans">
+  <div class="max-w-5xl mx-auto space-y-6">
+    <div class="flex items-center justify-between border-b border-white/[0.08] pb-4">
+      <div>
+        <h1 class="text-xl font-bold text-white">PrepBand Admin Panel</h1>
+        <p class="text-xs text-zinc-400">Foydalanuvchilar, darajalar va faollik nazorati (alohida boshqaruv sahifasi)</p>
+      </div>
+      <span id="admin-count" class="text-xs px-3 py-1 rounded-full bg-zinc-900 border border-white/[0.08] text-zinc-300">0 ta o‘quvchi</span>
+    </div>
+
+    <!-- Admin Login -->
+    <div id="admin-login-box" class="max-w-sm mx-auto rounded-2xl bg-zinc-900 border border-white/[0.1] p-6 space-y-4">
+      <h2 class="font-semibold text-base">Admin kirishi</h2>
+      <input id="admin-pass" type="password" placeholder="Admin parolini kiriting" class="w-full bg-zinc-950 border border-white/[0.1] rounded-xl px-3 py-2 text-sm" />
+      <div id="admin-err" class="text-xs text-rose-400"></div>
+      <button id="admin-login-btn" class="w-full py-2.5 rounded-xl bg-white text-zinc-950 hover:bg-zinc-200 text-xs font-semibold">Kirish</button>
+    </div>
+
+    <!-- Admin Table -->
+    <div id="admin-panel-box" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <input id="admin-search" type="text" placeholder="Ism, email yoki daraja bo‘yicha qidirish..." class="bg-zinc-900 border border-white/[0.1] rounded-xl px-3.5 py-2 text-xs w-full sm:w-72" />
+        <button id="admin-refresh-btn" class="px-3.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-medium">Yangilash</button>
+      </div>
+
+      <div class="rounded-2xl bg-zinc-900 border border-white/[0.08] overflow-x-auto">
+        <table class="w-full text-left text-xs">
+          <thead class="border-b border-white/[0.08] text-zinc-400 bg-zinc-950/60">
+            <tr>
+              <th class="px-4 py-3">ID</th>
+              <th class="px-4 py-3">Ism / Username</th>
+              <th class="px-4 py-3">Email</th>
+              <th class="px-4 py-3">Daraja</th>
+              <th class="px-4 py-3">Maqsad Band</th>
+              <th class="px-4 py-3">Mashqlar</th>
+              <th class="px-4 py-3">Sana</th>
+            </tr>
+          </thead>
+          <tbody id="admin-tbody" class="divide-y divide-white/[0.06]"></tbody>
+        </table>
+      </div>
+      <p class="text-[11px] text-zinc-500">Xavfsizlik eslatmasi: parollar bazada PBKDF2-SHA256 bilan shifrlangan holda saqlanadi va ochiq ko‘rsatilmaydi.</p>
+    </div>
+  </div>
+
+  <script>
+    let allUsers = [];
+    let savedPass = "";
+
+    function esc(s) {
+      return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+    }
+
+    function renderUsers() {
+      const q = (document.getElementById("admin-search").value || "").toLowerCase();
+      const rows = allUsers.filter(u =>
+        !q || u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q) || (u.level || "").toLowerCase().includes(q)
+      );
+      document.getElementById("admin-count").textContent = `${rows.length} ta o‘quvchi`;
+      document.getElementById("admin-tbody").innerHTML = rows.map(u => `
+        <tr class="hover:bg-white/[0.02]">
+          <td class="px-4 py-3 text-zinc-500">${u.id}</td>
+          <td class="px-4 py-3 font-semibold text-white">${esc(u.name)}</td>
+          <td class="px-4 py-3 text-zinc-300">${esc(u.email)}</td>
+          <td class="px-4 py-3"><span class="px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300">${esc(u.level)}</span></td>
+          <td class="px-4 py-3 text-emerald-400 font-semibold">${u.target_band}</td>
+          <td class="px-4 py-3 text-zinc-300">${u.attempts_count}</td>
+          <td class="px-4 py-3 text-zinc-500">${esc((u.created_at || "").slice(0, 10))}</td>
+        </tr>
+      `).join("");
+    }
+
+    async function loadAdmin() {
+      const pass = savedPass || document.getElementById("admin-pass").value;
+      const err = document.getElementById("admin-err");
+      err.textContent = "";
+      const res = await fetch("/api/admin/users", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password: pass })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        err.textContent = data.detail || "Parol noto‘g‘ri";
+        return;
+      }
+      savedPass = pass;
+      allUsers = data.users || [];
+      document.getElementById("admin-login-box").classList.add("hidden");
+      document.getElementById("admin-panel-box").classList.remove("hidden");
+      renderUsers();
+    }
+
+    document.getElementById("admin-login-btn").onclick = loadAdmin;
+    document.getElementById("admin-refresh-btn").onclick = loadAdmin;
+    document.getElementById("admin-search").oninput = renderUsers;
+  </script>
+</body>
+</html>
