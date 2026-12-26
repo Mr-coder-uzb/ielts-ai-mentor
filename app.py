@@ -815,9 +815,9 @@ async def listening_tts(req_body: TTSRequest):
             edge_voice = "uz-UZ-SardorNeural"
         else:
             edge_voice = "en-GB-SoniaNeural" if req_body.emotion in ("impressed", "curious") else "en-GB-RyanNeural"
-        rate_map = {"angry": "+30%", "strict": "+14%", "skeptical": "-8%", "disappointed": "-18%", "impressed": "+14%", "curious": "+6%"}
-        pitch_map = {"angry": "+35Hz", "strict": "+10Hz", "skeptical": "-8Hz", "disappointed": "-20Hz", "impressed": "+18Hz", "curious": "+8Hz"}
-        vol_map = {"angry": "+40%", "strict": "+15%", "impressed": "+12%"}
+        rate_map = {"angry": "+35%", "strict": "+16%", "skeptical": "-10%", "disappointed": "-20%", "impressed": "+18%", "curious": "+8%"}
+        pitch_map = {"angry": "+45Hz", "strict": "+12Hz", "skeptical": "-10Hz", "disappointed": "-24Hz", "impressed": "+22Hz", "curious": "+10Hz"}
+        vol_map = {"angry": "+60%", "strict": "+20%", "impressed": "+15%"}
         rate = rate_map.get(req_body.emotion, "+0%")
         pitch = pitch_map.get(req_body.emotion, "+0Hz")
         volume = vol_map.get(req_body.emotion, "+0%")
