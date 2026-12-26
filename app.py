@@ -806,18 +806,76 @@ def upgrade_vocab(req: VocabUpgradeRequest, request: Request, authorization: Opt
 @app.post("/api/listening/tts")
 async def listening_tts(req_body: TTSRequest):
     is_uz = req_body.lang == "uz" or bool(re.search(r"(o['‘]|g['‘]|\b(va|uchun|bilan|nima|qanday|yaxshi|salom|kerak|men|sen|bu|ham|qayer|qachon|ha|yo['‘]q)\b)", req_body.text.lower()))
+
+    # 1. ElevenLabs (if configured) — highest human emotional realism for all languages
+    el_key = os.getenv("ELEVENLABS_API_KEY", "").strip()
+    if el_key:
+        try:
+            el_voice = os.getenv("ELEVENLABS_VOICE_ID", "pNInz6obpgDQGcFmaJgB")  # Adam (expressive)
+            el_url = f"https://api.elevenlabs.io/v1/text-to-speech/{el_voice}"
+            stability = 0.25 if req_body.emotion in ("angry", "impressed") else 0.45
+            el_payload = {
+                "text": req_body.text,
+                "model_id": "eleven_flash_v2_5",
+                "voice_settings": {"stability": stability, "similarity_boost": 0.8, "style": 0.65, "use_speaker_boost": True},
+            }
+            req = urllib.request.Request(el_url, data=json.dumps(el_payload).encode("utf-8"), headers={"xi-api-key": el_key, "Content-Type": "application/json"}, method="POST")
+            with urllib.request.urlopen(req, timeout=10) as resp:
+                return Response(content=resp.read(), media_type="audio/mpeg")
+        except Exception:
+            pass
+
+    # 2. For Uzbek: try Gemini Emotional TTS first (when quota available), then edge-tts
+    if is_uz:
+        gemini_keys = [x.strip() for x in os.getenv("GEMINI_KEYS", "").split(",") if x.strip()]
+        cue = {
+            "angry": "O'zbek tilida juda jahli chiqqan, keskin va baland ohangda gapiring",
+            "impressed": "O'zbek tilida juda xursand, hayrat va iliqlik bilan gapiring",
+        }.get(req_body.emotion, "O'zbek tilida tabiiy, jonli va his-hayajon bilan gapiring")
+        for gkey in gemini_keys:
+            try:
+                url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key={gkey}"
+                payload = {
+                    "contents": [{"role": "user", "parts": [{"text": f"{cue}: {req_body.text}"}]}],
+                    "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": "Puck"}}}},
+                }
+                req = urllib.request.Request(url, data=json.dumps(payload).encode("utf-8"), headers={"Content-Type": "application/json"}, method="POST")
+                with urllib.request.urlopen(req, timeout=6) as resp:
+                    d = json.loads(resp.read().decode("utf-8"))
+                pcm = base64.b64decode(d["candidates"][0]["content"]["parts"][0]["inlineData"]["data"])
+                buf = io.BytesIO()
+                with wave.open(buf, "wb") as wf:
+                    wf.setnchannels(1)
+                    wf.setsampwidth(2)
+                    wf.setframerate(24000)
+                    wf.writeframes(pcm)
+                return Response(content=buf.getvalue(), media_type="audio/wav")
+            except Exception:
+                continue
+
+    # 3. For English: Deepgram Aura-2 ($200 credit) sounds much more natural than edge-tts
+    dg_key = req_body.deepgram_key.strip() or os.getenv("DEEPGRAM_API_KEY", "").strip()
+    if not is_uz and dg_key:
+        try:
+            dg_voice = "aura-2-thalia-en" if req_body.emotion in ("impressed", "curious") else "aura-2-apollo-en"
+            dg_req = urllib.request.Request(
+                f"https://api.deepgram.com/v1/speak?model={dg_voice}",
+                data=json.dumps({"text": req_body.text}).encode("utf-8"),
+                headers={"Authorization": f"Token {dg_key}", "Content-Type": "application/json"},
+                method="POST",
+            )
+            with urllib.request.urlopen(dg_req, timeout=10) as resp:
+                return Response(content=resp.read(), media_type="audio/mpeg")
+        except Exception:
+            pass
+
+    # 4. Unlimited Edge-TTS fallback (Uzbek SardorNeural / British RyanNeural)
     try:
-        if is_uz:
-            edge_voice = "uz-UZ-SardorNeural"
-        else:
-            edge_voice = "en-GB-SoniaNeural" if req_body.emotion in ("impressed", "curious") else "en-GB-RyanNeural"
+        edge_voice = "uz-UZ-SardorNeural" if is_uz else ("en-GB-SoniaNeural" if req_body.emotion in ("impressed", "curious") else "en-GB-RyanNeural")
         rate_map = {"angry": "+16%", "strict": "+10%", "skeptical": "-8%", "disappointed": "-16%", "impressed": "+12%", "curious": "+5%"}
         pitch_map = {"angry": "+38Hz", "strict": "+12Hz", "skeptical": "-10Hz", "disappointed": "-22Hz", "impressed": "+18Hz", "curious": "+8Hz"}
         vol_map = {"angry": "+55%", "strict": "+20%", "impressed": "+15%"}
-        rate = rate_map.get(req_body.emotion, "+0%")
-        pitch = pitch_map.get(req_body.emotion, "+0Hz")
-        volume = vol_map.get(req_body.emotion, "+0%")
-        comm = edge_tts.Communicate(req_body.text, edge_voice, rate=rate, pitch=pitch, volume=volume)
+        comm = edge_tts.Communicate(req_body.text, edge_voice, rate=rate_map.get(req_body.emotion, "+0%"), pitch=pitch_map.get(req_body.emotion, "+0Hz"), volume=vol_map.get(req_body.emotion, "+0%"))
         buf = io.BytesIO()
         async for chunk in comm.stream():
             if chunk["type"] == "audio":
@@ -828,27 +886,7 @@ async def listening_tts(req_body: TTSRequest):
     except Exception:
         pass
 
-    if is_uz:
-        raise HTTPException(status_code=503, detail="Uzbek TTS xatosi.")
-
-    key = req_body.deepgram_key.strip() or os.getenv("DEEPGRAM_API_KEY", "").strip()
-    if not key:
-        raise HTTPException(status_code=400, detail="Deepgram TTS key not configured.")
-    voice = req_body.voice or "aura-asteria-en"
-    url = f"https://api.deepgram.com/v1/speak?model={voice}"
-    req = urllib.request.Request(
-        url,
-        data=json.dumps({"text": req_body.text}).encode("utf-8"),
-        headers={"Authorization": f"Token {key}", "Content-Type": "application/json"},
-        method="POST",
-    )
-    try:
-        with urllib.request.urlopen(req, timeout=30) as resp:
-            audio = resp.read()
-            return Response(content=audio, media_type="audio/mpeg")
-    except urllib.error.HTTPError as e:
-        err = e.read().decode("utf-8", errors="ignore")
-        raise HTTPException(status_code=e.code, detail=f"Deepgram TTS error: {err[:200]}")
+    raise HTTPException(status_code=503, detail="TTS xatosi.")
 
 
 if __name__ == "__main__":
