@@ -1025,11 +1025,11 @@ async function speakCoachText(text, onDone, emotion = "curious", lang = "en") {
   const rate = rates[emotion] || 1.0;
 
   if (useTTS) {
-    setCoachStage("Ovoz yuklanmoqda...", text, "thinking", emotion);
+    setCoachStage("Ovoz tayyorlanmoqda...", "", "thinking", emotion);
     try {
       const blob = await fetchTTSBlob(text, emotion, lang);
       const url = URL.createObjectURL(blob);
-      setCoachStage("Gapirmoqda...", text, "speaking", emotion);
+      setCoachStage("Gapirmoqda...", "", "speaking", emotion);
       const played = await new Promise((resolve) => {
         const audio = new Audio(url);
         audio.playbackRate = 1.0;
@@ -1039,23 +1039,23 @@ async function speakCoachText(text, onDone, emotion = "curious", lang = "en") {
         audio.play().catch(() => { URL.revokeObjectURL(url); state.coachAudio = null; resolve(false); });
       });
       if (played) {
-        setCoachStage("Tayyor", text, "idle", emotion);
+        setCoachStage("Tayyor", "", "idle", emotion);
         if (onDone) onDone();
         return;
       }
     } catch {}
   }
 
-  setCoachStage("Gapirmoqda...", text, "speaking", emotion);
+  setCoachStage("Gapirmoqda...", "", "speaking", emotion);
   const u = new SpeechSynthesisUtterance(text);
   u.lang = lang === "uz" ? "uz-UZ" : "en-GB";
   u.rate = rate;
   u.onend = () => {
-    setCoachStage("Tayyor", text, "idle", emotion);
+    setCoachStage("Tayyor", "", "idle", emotion);
     if (onDone) onDone();
   };
   u.onerror = () => {
-    setCoachStage("Tayyor", text, "idle", emotion);
+    setCoachStage("Tayyor", "", "idle", emotion);
     if (onDone) onDone();
   };
   speechSynthesis.speak(u);
@@ -1122,7 +1122,7 @@ async function openCoachSession(sid) {
     if (m.role === "user") {
       feed.innerHTML += `<div class="flex justify-end"><div class="bg-indigo-600/25 border border-indigo-500/40 rounded-xl p-3 max-w-[80%] text-slate-100">${escapeHtml(m.content)}</div></div>`;
     } else {
-      feed.innerHTML += `<div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 max-w-[85%] text-slate-100">${escapeHtml(m.content)}</div>`;
+      feed.innerHTML += `<div class="bg-[#0B1120] border border-[rgba(148,163,184,0.12)] rounded-xl px-3.5 py-2.5 max-w-[65%] text-xs text-slate-400">🔊 Ovozli javob</div>`;
     }
   }
   feed.scrollTop = feed.scrollHeight;
@@ -1160,8 +1160,8 @@ async function sendCoachMessage(text) {
     state.coachHistory.push({ role: "assistant", content: res.reply });
 
     feed.innerHTML += `
-      <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5 max-w-[85%]">
-        <p class="text-slate-100 leading-relaxed">${escapeHtml(res.reply)}</p>
+      <div class="bg-[#0B1120] border border-[rgba(148,163,184,0.12)] rounded-xl px-3.5 py-2.5 max-w-[65%] text-xs text-slate-400">
+        🔊 Ovozli javob
       </div>`;
     feed.scrollTop = feed.scrollHeight;
     setFaceExpression(res.emotion || "curious");
