@@ -1032,7 +1032,7 @@ async function speakCoachText(text, onDone, emotion = "curious", lang = "en") {
       setCoachStage("Gapirmoqda...", text, "speaking", emotion);
       const played = await new Promise((resolve) => {
         const audio = new Audio(url);
-        audio.playbackRate = rate;
+        audio.playbackRate = 1.0;
         state.coachAudio = audio;
         audio.onended = () => { URL.revokeObjectURL(url); state.coachAudio = null; resolve(true); };
         audio.onerror = () => { URL.revokeObjectURL(url); state.coachAudio = null; resolve(false); };
