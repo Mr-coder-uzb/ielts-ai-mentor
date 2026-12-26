@@ -836,11 +836,11 @@ function setFaceExpression(emotion) {
   if (badge) badge.textContent = emotion;
 
   const borders = {
-    angry: "border-rose-600 shadow-[0_0_45px_rgba(225,29,72,0.65)] anim-angry",
-    strict: "border-red-500 shadow-[0_0_38px_rgba(239,68,68,0.5)]",
+    angry: "border-rose-600 shadow-[0_0_40px_rgba(225,29,72,0.55)]",
+    strict: "border-red-500 shadow-[0_0_35px_rgba(239,68,68,0.45)]",
     skeptical: "border-amber-500 shadow-[0_0_35px_rgba(245,158,11,0.45)]",
     disappointed: "border-orange-500 shadow-[0_0_35px_rgba(249,115,22,0.45)]",
-    impressed: "border-emerald-500 shadow-[0_0_40px_rgba(16,185,129,0.55)] anim-impressed",
+    impressed: "border-emerald-500 shadow-[0_0_35px_rgba(16,185,129,0.5)]",
     listening: "border-emerald-400 shadow-[0_0_40px_rgba(52,211,153,0.5)] scale-105",
     thinking: "border-blue-500 shadow-[0_0_35px_rgba(59,130,246,0.45)]",
     curious: "border-cyan-500 shadow-[0_0_35px_rgba(6,182,212,0.45)]",
@@ -883,8 +883,9 @@ function startLipSync(emotion = "neutral") {
   const mouth = document.getElementById("face-mouth");
   const pill = document.getElementById("coach-pill");
   if (!mouth) return;
-  if (pill && (emotion === "angry" || emotion === "strict")) {
-    pill.style.transform = "scale(1.06)";
+  if (pill) {
+    if (emotion === "angry") pill.classList.add("anim-angry");
+    else if (emotion === "impressed") pill.classList.add("anim-impressed");
   }
   const shapes = [
     "M 76 52 L 104 52",
@@ -895,10 +896,7 @@ function startLipSync(emotion = "neutral") {
   let i = 0;
   state.coachLipTimer = setInterval(() => {
     mouth.setAttribute("d", shapes[i++ % shapes.length]);
-    if (pill && emotion === "angry") {
-      pill.style.transform = i % 2 === 0 ? "translateX(-2px) scale(1.06)" : "translateX(2px) scale(1.06)";
-    }
-  }, 110);
+  }, 115);
 }
 
 function stopLipSync(emotion = "neutral") {
@@ -907,7 +905,10 @@ function stopLipSync(emotion = "neutral") {
     state.coachLipTimer = null;
   }
   const pill = document.getElementById("coach-pill");
-  if (pill) pill.style.transform = "";
+  if (pill) {
+    pill.classList.remove("anim-angry", "anim-impressed");
+    pill.style.transform = "";
+  }
   setFaceExpression(emotion);
 }
 
